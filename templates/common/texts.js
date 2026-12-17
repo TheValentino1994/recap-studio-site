@@ -1,0 +1,185 @@
+// Live text for story templates: draws Figma-styled text (Lota Grotesque) into images at run time,
+// so the marketing team can change any line without a designer. `**word**` makes a word bold.
+(function () {
+  const base = new URL('../', document.currentScript.src).href; // templates/
+  const FONT = 'LotaStory';
+  let fontsReady = null;
+  function init() {
+    if (!fontsReady) {
+      const faces = [
+        new FontFace(FONT, `url(${base}fonts/LotaGrotesque-Regular.ttf)`, { weight: '400' }),
+        new FontFace(FONT, `url(${base}fonts/LotaGrotesque-Bold.otf)`, { weight: '700' }),
+        new FontFace(FONT, `url(${base}fonts/LotaGrotesqueAlt3-Black.otf)`, { weight: '900' }),
+      ];
+      const chip = new Image();
+      chip.src = base + 'common/chip.png';
+      fontsReady = Promise.all([...faces.map((f) => f.load().then((ff) => document.fonts.add(ff))), chip.decode().then(() => { TX.chipImg = chip; })]);
+    }
+    return fontsReady;
+  }
+
+  // "a **b** c" → [{t:'a ',b:false},{t:'b',b:true},{t:' c',b:false}]
+  function runs(src) {
+    const out = [];
+    String(src).split(/(\*\*[^*]*\*\*)/).forEach((p) => {
+      if (!p) return;
+      if (p.startsWith('**') && p.endsWith('**')) out.push({ t: p.slice(2, -2), b: true });
+      else out.push({ t: p, b: false });
+    });
+    return out;
+  }
+
+  // Lota Bold has no ₼, so the manat sign is drawn from Lota Regular (thickened when bold).
+  function parts(t) { return t.split(/(₼)/).filter(Boolean); }
+  function measure(ctx, s, t, bold) {
+    let w = 0;
+    for (const q of parts(t)) { font(ctx, s, bold, q === '₼'); w += ctx.measureText(q).width; }
+    return w;
+  }
+  function drawWord(ctx, s, t, bold, x, y, color) {
+    ctx.fillStyle = color;
+    for (const q of parts(t)) {
+      const m = q === '₼';
+      font(ctx, s, bold, m);
+      ctx.fillText(q, x, y);
+      if (m && bold) { ctx.strokeStyle = color; ctx.lineWidth = s.fs * 0.045; ctx.strokeText(q, x, y); }
+      x += ctx.measureText(q).width;
+    }
+  }
+  function font(ctx, s, bold, regular) {
+    ctx.font = `${!regular && (bold || s.bold) ? 700 : 400} ${s.fs}px ${FONT}`;
+    ctx.letterSpacing = `${(s.ls || 0) * s.fs / 100}px`;
+  }
+
+  // Lays rich text into lines no wider than s.w. Hard line breaks are kept.
+  function layout(ctx, s, text) {
+    const lines = [];
+    for (const para of String(text).split('\n')) {
+      const words = [];
+      runs(para).forEach((r) => r.t.split(/(\s+)/).forEach((w) => { if (w) words.push({ t: w, b: r.b }); }));
+      let line = [], width = 0;
+      const push = () => { while (line.length && /^\s+$/.test(line[line.length - 1].t)) { width -= line.pop().w; } lines.push({ items: line, width }); line = []; width = 0; };
+      for (const w of words) {
+        const ww = measure(ctx, s, w.t, w.b);
+        const space = /^\s+$/.test(w.t);
+        if (!space && line.length && width + ww > s.w + 0.5) push();
+        if (space && !line.length) continue;
+        line.push({ ...w, w: ww });
+        width += ww;
+      }
+      push();
+    }
+    return lines;
+  }
+
+  // Draws one text block. Returns {url, x, y, w, h, lines} in story pixels; (x,y) is where the image goes.
+  function block(s, text) {
+    const P = s.glow ? 70 : 8; // room for the glow
+    const c = document.createElement('canvas');
+    const ctx = c.getContext('2d');
+    const lines = layout(ctx, s, text);
+    const H = lines.length * s.lh;
+    c.width = Math.ceil(s.w + 2 * P);
+    c.height = Math.ceil(H + 2 * P);
+    font(ctx, s, false);
+    const m = ctx.measureText('Hg');
+    const asc = m.fontBoundingBoxAscent, desc = m.fontBoundingBoxDescent;
+    ctx.textBaseline = 'alphabetic';
+    const paint = () => {
+      lines.forEach((ln, i) => {
+        let x = P + (s.align === 'CENTER' ? (s.w - ln.width) / 2 : s.align === 'RIGHT' ? s.w - ln.width : 0);
+        const y = P + i * s.lh + (s.lh - (asc + desc)) / 2 + asc;
+        for (const it of ln.items) { drawWord(ctx, s, it.t, it.b || s.bold, x, y, it.b ? (s.boldColor || s.color || '#fff') : (s.color || '#fff')); x += it.w; }
+      });
+    };
+    if (s.glow) { ctx.shadowColor = s.glow.c; ctx.shadowBlur = s.glow.r; paint(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; }
+    paint();
+    return { url: c.toDataURL('image/png'), x: s.x - P, y: s.y - P, w: c.width, h: c.height, lines: lines.length, pad: P, textH: H, lineW: Math.max(0, ...lines.map((l) => l.width)) };
+  }
+
+  // A pill button with centred bold text; grows with the text (3-slice of the Figma chip).
+  function chip(s, text) {
+    const img = TX.chipImg; const SH_X = 28.8, SH_Y = 20.2; // shadow margins in chip.png
+    const c = document.createElement('canvas'); const ctx = c.getContext('2d');
+    font(ctx, s, true);
+    const tw = ctx.measureText(text).width;
+    const w = Math.max(160, Math.round(tw + 2 * 48));
+    c.width = Math.ceil(w + 2 * SH_X); c.height = img.height;
+    font(ctx, s, true); // resizing the canvas resets the font
+    const cap = 90, mid = img.width - 2 * cap;
+    ctx.drawImage(img, 0, 0, cap, img.height, 0, 0, cap, img.height);
+    ctx.drawImage(img, cap, 0, mid, img.height, cap, 0, c.width - 2 * cap, img.height);
+    ctx.drawImage(img, img.width - cap, 0, cap, img.height, c.width - cap, 0, cap, img.height);
+    const m = ctx.measureText('Hg');
+    ctx.fillStyle = '#fff'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText(text, SH_X + (w - tw) / 2, SH_Y + (96 - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent);
+    return { url: c.toDataURL('image/png'), w: c.width, h: c.height, chipW: w, padX: SH_X, padY: SH_Y };
+  }
+
+  // Puts an image into a clip box: el = clip container, r = rendered block.
+  function place(el, r, x, y, h, offY = 0) {
+    el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.width = r.w + 'px'; el.style.height = (h ?? r.h) + 'px';
+    el.innerHTML = `<img src="${r.url}" style="position:absolute;left:0;top:${-offY}px;width:${r.w}px">`;
+  }
+
+  function img(el, r) { el.src = r.url; el.style.left = r.x + 'px'; el.style.top = r.y + 'px'; el.style.width = r.w + 'px'; }
+  // Keeps the icon on the left of an exported row image and redraws only the text next to it.
+  function withIcon(el, iconW, textDx, textDy, r) {
+    if (!el.__orig) el.__orig = { src: el.src, left: parseFloat(el.style.left), top: parseFloat(el.style.top), width: parseFloat(el.style.width) };
+    const o = el.__orig;
+    return new Promise((res) => {
+      const im = new Image();
+      im.onload = () => {
+        const k = im.naturalWidth / o.width;
+        const c = document.createElement('canvas');
+        const tx = textDx - r.pad, ty = textDy - r.pad;
+        c.width = Math.ceil(Math.max(tx + r.w, iconW)); c.height = Math.ceil(Math.max(im.naturalHeight / k, ty + r.h));
+        const ctx = c.getContext('2d');
+        ctx.drawImage(im, 0, 0, iconW * k, im.naturalHeight, 0, 0, iconW, im.naturalHeight / k);
+        const t = new Image();
+        t.onload = () => { ctx.drawImage(t, tx, ty); el.src = c.toDataURL('image/png'); el.style.width = c.width + 'px'; res(c.height); };
+        t.src = r.url;
+      };
+      im.src = o.src;
+    });
+  }
+  // One big display line (Black weight): gradient fill + hard edge shadow + glow, or an outline.
+  // Shrinks to fit maxW. Returns per-letter spans (relative to the text's left edge) for letter animations.
+  function line(s, text) {
+    const t = String(text).replace(/\n/g, ' ');
+    const c = document.createElement('canvas'); const ctx = c.getContext('2d');
+    let fs = s.fs;
+    const setF = () => { ctx.font = `900 ${fs}px ${FONT}`; ctx.letterSpacing = `${(s.ls || 0) * fs / 100}px`; };
+    setF();
+    while (ctx.measureText(t).width > s.maxW && fs > 20) { fs -= 2; setF(); }
+    const tw = ctx.measureText(t).width;
+    const P = s.pad ?? 70, lh = s.lh * fs / s.fs;
+    c.width = Math.ceil(tw + 2 * P); c.height = Math.ceil(lh + 2 * P + (s.hard?.dy || 0));
+    setF();
+    const m = ctx.measureText('H');
+    const asc = m.fontBoundingBoxAscent, desc = m.fontBoundingBoxDescent;
+    const by = P + (lh - (asc + desc)) / 2 + asc;
+    const spans = [];
+    for (let i = 0; i < t.length; i++) {
+      if (/\s/.test(t[i])) continue;
+      const a = ctx.measureText(t.slice(0, i)).width, b = ctx.measureText(t.slice(0, i + 1)).width;
+      spans.push([Math.round(a), Math.round(b)]);
+    }
+    ctx.textBaseline = 'alphabetic';
+    if (s.mode === 'outline') {
+      ctx.lineJoin = 'round'; ctx.strokeStyle = s.stroke; ctx.lineWidth = (s.sw || 3) * 2;
+      ctx.strokeText(t, P, by);
+      ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = '#000'; ctx.fillText(t, P, by);
+      ctx.globalCompositeOperation = 'source-over';
+    } else {
+      const g = ctx.createLinearGradient(0, P, 0, P + lh);
+      for (const [o, col] of s.grad) g.addColorStop(o, col);
+      if (s.glow) { ctx.save(); ctx.shadowColor = s.glow.c; ctx.shadowBlur = s.glow.r; ctx.fillStyle = g; ctx.fillText(t, P, by); ctx.restore(); }
+      if (s.hard) { ctx.fillStyle = s.hard.c; ctx.fillText(t, P, by + s.hard.dy); }
+      ctx.fillStyle = g; ctx.fillText(t, P, by);
+    }
+    const x = Math.round(s.cx - tw / 2 - P), y = Math.round(s.y - P);
+    return { url: c.toDataURL('image/png'), x, y, w: c.width, h: c.height, pad: P, fs, spans, textX: P };
+  }
+  window.TX = { line, img, withIcon, init, block, chip, place, runs, chipImg: null };
+})();

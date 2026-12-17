@@ -1,0 +1,134 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Synthwave stage · animation</title><style>
+*{box-sizing:border-box;margin:0}
+body{background:#07040f;font-family:'Inter',system-ui,sans-serif;color:#fff;padding:28px}
+h1{font-size:22px;margin-bottom:6px}.sub{color:#a99ee0;font-size:14px;margin-bottom:22px}
+.grid{display:flex;flex-wrap:wrap;gap:28px}
+.cell{width:360px}.cell h2{font-size:17px;margin:12px 0 4px}.cell h2 b{color:#f5c040;margin-right:6px}.cell p{font-size:13px;line-height:19px;color:#cfc6ff}
+.wrap{width:360px;height:640px;border-radius:20px;overflow:hidden;position:relative;background:#000}
+body.export{padding:0}body.export h1,body.export .sub,body.export .cell h2,body.export .cell p,body.export .bar{display:none}
+body.export .cell{width:1080px}body.export .wrap{width:1080px;height:1920px;border-radius:0}body.export .s{transform:none}
+.s{position:absolute;left:0;top:0;width:1080px;height:1920px;transform:scale(.3333);transform-origin:0 0;overflow:hidden;
+ background:linear-gradient(180deg,rgba(0,0,0,.56) 0%,transparent 70%),linear-gradient(180deg,#100125 0%,#191155 31%,#33259c 55%,#1b0f6e 76%,#08030b 100%)}
+.s>*{position:absolute}
+.lot{left:0;top:0;width:1080px;height:1920px}
+.shade{left:0;width:1080px;height:320px}
+.clip{overflow:hidden}.clip img{position:absolute;left:0}
+.bar{position:absolute;left:10px;right:10px;top:8px;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden;z-index:9}
+.bar i{display:block;height:100%;background:#fff;width:0}
+</style></head><body>
+<h1>Synthwave stage · анімація</h1>
+<div class="sub">10 с. Плавно, без стрибків. Зорі — твій Lottie.</div>
+<div class="grid" id="g"></div>
+<script src="lottie_light.min.js"></script>
+<script src="../common/texts.js"></script>
+<script>
+const EQB=[[3,1055,178],[33,996,237],[63,1031,202],[93,988,245],[123,1011,222],[153,1024,209],[183,1068,165],[213,1038,195],[243,882,351],[273,962,271],[303,1013,220],[333,865,368],[363,901,332],[393,802,431],[423,978,255],[453,832,401],[483,780,453],[513,868,365],[543,930,303],[573,901,332],[603,938,295],[633,818,415],[663,780,453],[693,820,413],[723,915,318],[753,837,396],[783,911,322],[813,869,364],[843,925,308],[873,1043,190],[903,985,248],[933,953,280],[963,990,243],[993,994,239],[1023,1008,225],[1053,1007,226]];
+const PODS0=[ // img, char box, segs y list, x, color, opacity list
+ {img:'chill',ib:[79,912,163],x:100,c:'#9fb4ff',g:'#3de8ff',segs:[1070,1101,1132],o:[1,.88,.75],pc:0},
+ {img:'pop',ib:[231,883,160],x:252,c:'#ffc531',g:'#ffc531',segs:[1038,1070,1102,1134],o:[1,.92,.83,.75],pc:1},
+ {img:'jazz',ib:[383,566,162],x:404,c:'#7a5cff',g:'#7a5cff',segs:[718,750,782,814,846,878,910,942,974,1006,1038,1070,1102,1134],o:[1,.98,.96,.94,.92,.9,.88,.87,.85,.83,.81,.79,.77,.75],pc:2},
+ {img:'edm',ib:[535,720,162],x:556,c:'#3de8ff',g:'#3de8ff',segs:[878,910,942,974,1006,1038,1070,1102,1134],o:[1,.97,.94,.91,.88,.84,.81,.78,.75],pc:3},
+ {img:'folk',ib:[685,978,167],x:708,c:'#5cc24a',g:'#5cc24a',segs:[1134],o:[1],pc:4},
+ {img:'sil',ib:[840,911,160],x:860,c:'#d9ccff',g:'#d9ccff',segs:[1070,1102,1134],o:[1,.88,.75],pc:5}];
+const Q=new URLSearchParams(location.search);const VAR=Q.get('v')==='B'?'B':'A';
+const PKEY=['chill','pop','jazz','edm','folk','silence'];
+let DATA={jazz:42,edm:27,pop:13,chill:9,silence:8,folk:1};
+try{const q=Q.get('data');if(q)DATA=Object.assign(DATA,JSON.parse(q));}catch(e){}
+let PODS=[];
+function buildPods(){FIN=PKEY.map(k=>Math.max(0,Math.min(100,Math.round(+DATA[k]||0))));const mx=Math.max(42,...FIN);
+ PODS=PODS0.map((P,i)=>{const n=Math.max(1,Math.round(FIN[i]*14/mx));const segs=[];for(let j=n-1;j>=0;j--)segs.push(1134-32*j);
+  return {...P,segs,ib:[P.ib[0],P.ib[1]-P.segs[0]+segs[0],P.ib[2]]};});}
+
+const FLO=[.32,.27,.22,.17,.12,.07],FROWS=[1166,1187,1208,1229,1249,1270];
+const BOTTOM=1158;
+let FIN=[9,13,42,27,1,8],PXV=14*32/42;buildPods();
+const BUMP=[6,14,-10,16,3,7];
+const GM=[[0,36],[40,25],[69,32],[105,33],[142,35],[181,33],[218,34],[256,31],[291,33],[328,34],[366,55]];
+function setNum(el,v){const ch=(String(v)+'%').split('').map(c=>c==='%'?10:+c);const sl=el.children;
+ let W=0;ch.forEach(g=>W+=GM[g][1]/2+1.2);W-=1.2;let x=(120-W)/2;
+ for(let j=0;j<3;j++){const d=sl[j];if(j>=ch.length){d.style.display='none';continue;}const g=GM[ch[j]];d.style.display='';d.style.left=x+'px';d.style.width=(g[1]/2)+'px';d.firstElementChild.style.left=(-g[0]/2)+'px';x+=g[1]/2+1.2;}}
+const CONCEPTS=[[VAR,'','']];
+function scene(k){let h=`<div class="lot" id="L${k}"></div>
+ <div class="shade" style="top:0;background:linear-gradient(#08030b,transparent)"></div>
+ <svg id="eq${k}" width="1080" height="1920" style="left:0;top:0;opacity:.35"><defs><linearGradient id="eg${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgb(217,140,255)" stop-opacity=".5"/><stop offset="1" stop-color="rgb(122,92,255)" stop-opacity=".02"/></linearGradient></defs>
+ ${EQB.map((b,i)=>`<rect id="q${k}${i}" x="${b[0]}" y="${b[1]}" width="22" height="${b[2]}" rx="4" fill="url(#eg${k})"/>`).join('')}</svg>
+ <img id="vec${k}" src="vec.png" style="left:0;top:1228px;width:1080px">
+ <img id="fg${k}" src="floorg.png" style="left:0;top:971px;width:1080px">
+ <img id="hg${k}" src="horg.png" style="left:170px;top:1093px;width:740px">`;
+ PODS.forEach((P,i)=>{const H=BOTTOM-P.segs[0];
+  h+=`<div id="gl${k}${i}" style="left:${P.x}px;top:${P.segs[0]}px;width:120px;height:${H}px;background:${P.g};opacity:.25;filter:blur(27px);transform-origin:50% 100%"></div>`;
+  for(let j=0;j<16;j++)h+=`<div id="s${k}${i}_${j}" style="left:${P.x}px;top:${BOTTOM-24-32*j}px;width:120px;height:24px;border-radius:6px;background:${P.c};opacity:0"></div>`;
+  FROWS.forEach((y,j)=>{h+=`<div id="f${k}${i}_${j}" style="left:${P.x}px;top:${y}px;width:120px;height:15px;border-radius:4px;background:${P.c};opacity:0"></div>`;});
+  h+=`<div id="pc${k}${i}" style="left:${P.x}px;top:1166px;width:120px;height:48px">${[0,1,2].map(j=>`<div class="clip" style="position:absolute;top:11.5px;height:22.5px"><img src="dS.png" style="top:0;width:212.5px"></div>`).join('')}</div>`;
+  h+=`<img id="c${k}${i}" src="${P.img}.png" style="left:${P.ib[0]}px;top:${P.ib[1]}px;width:${P.ib[2]}px">`;});
+ h+=`<div class="clip" id="h1${k}" style="left:167.8px;top:205.5px;width:742px;height:125.5px"><img src="head_az.png" style="top:0;width:742px"></div>
+ <div class="clip" id="h2${k}" style="left:167.8px;top:331px;width:742px;height:117.5px"><img src="head_az.png" style="top:-125.5px;width:742px"></div>
+ <div class="shade" style="top:1600px;background:linear-gradient(transparent,#08030b)"></div>
+ <div class="clip" id="b1${k}" style="left:134px;top:1293px;width:812px;height:135px"><img src="bot_az.png" style="top:0;width:812px"></div>
+ <div class="clip" id="b2${k}" style="left:134px;top:1428px;width:812px;height:135px"><img src="bot_az.png" style="top:-135px;width:812px"></div>
+ <div class="clip" id="b3${k}" style="left:134px;top:1563px;width:812px;height:160px"><img src="bot_az.png" style="top:-270px;width:812px"></div>
+ <div class="clip" id="b4${k}" style="left:134px;top:1723px;width:812px;height:158px"><img src="bot_az.png" style="top:-430px;width:812px"></div>`;
+ return h;}
+document.getElementById('g').innerHTML=CONCEPTS.map(([k,n,d])=>`<div class="cell"><div class="wrap"><div class="bar"><i id="bar${k}"></i></div><div class="s">${scene(k)}</div></div><h2><b>${k}</b>${n}</h2><p>${d}</p></div>`).join('');
+const anims={};CONCEPTS.forEach(([k])=>{anims[k]=lottie.loadAnimation({container:document.getElementById('L'+k),renderer:'svg',loop:false,autoplay:false,path:'stars.json',rendererSettings:{preserveAspectRatio:'xMidYMid slice'}});});
+const T=10,$=id=>document.getElementById(id),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),p=(t,a,b)=>cl((t-a)/(b-a));
+const eOut=x=>1-Math.pow(1-x,3),eQuart=x=>1-Math.pow(1-x,4),eExpo=x=>x===1?1:1-Math.pow(2,-10*x),eIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+function hh(i){const h=Math.sin(i*12.9898+4)*43758.5453;return h-Math.floor(h);}
+function render(k,t){
+ const eQ=x=>1-Math.pow(1-x,4),eS=x=>-(Math.cos(Math.PI*x)-1)/2,st=(a,d)=>eQ(p(t,a,a+d));
+ if(anims[k]&&anims[k].isLoaded)anims[k].goToAndStop((t*60)%3600,true);
+ $('L'+k).style.opacity=st(0,1.0);
+ EQB.forEach((b,i)=>{const d=Math.abs(i-17.5)/17.5;const rise=eS(p(t,0.3+d*0.5,1.4+d*0.5));
+  const br=1+0.06*Math.sin(t*1.1+i*0.35);const H=b[2]*rise*br;const el=$('q'+k+i);el.setAttribute('height',H);el.setAttribute('y',b[1]+b[2]-H);});
+ $('vec'+k).style.opacity=st(0.2,1.0);$('fg'+k).style.opacity=st(0.3,1.2);$('hg'+k).style.opacity=st(0.3,1.2);
+ const line=(id,a,d,dy,blur)=>{const q=st(a,d);const el=$(id);el.style.transform=`translateY(${(1-q)*dy}px)`;el.firstElementChild.style.filter=`blur(${(1-q)*blur}px)`;el.style.opacity=q;};
+ line('h1'+k,0.15,0.8,36,10);line('h2'+k,0.3,0.8,36,10);
+ const show=st(0.7,0.6); // everything on stage appears at once
+ const e=k==='A'?eIO(p(t,1.1,3.3)):eIO(p(t,1.1,4.3));
+ PODS.forEach((P,i)=>{const Hf=BOTTOM-P.segs[0];
+  const v=k==='A'?FIN[i]*e:Math.max(0,FIN[i]*e+BUMP[i]*Math.sin(Math.PI*e));
+  const hgt=Math.max(Math.min(v,1)*24, v<=FIN[i]?v/FIN[i]*Hf:Hf+(v-FIN[i])*PXV);const top=BOTTOM-hgt;const n=Math.max(1,Math.ceil(hgt/32));
+  for(let j=0;j<16;j++){const y0=BOTTOM-24-32*j;const vis=cl((hgt-32*j)/24);const el=$('s'+k+i+'_'+j);const hh=Math.max(0,24*vis);el.style.height=hh+'px';el.style.top=(y0+24-hh)+'px';el.style.borderRadius=Math.min(6,hh/2)+'px';el.style.opacity=vis>0.02?show*(n>1?0.75+0.25*Math.min(j,n-1)/(n-1):1)*(hgt<1?0.35:1):0;}
+  // empty columns show a faint base so the stage reads from frame one
+  {const e0=$('s'+k+i+'_0');e0.style.height='24px';e0.style.top=(BOTTOM-24)+'px';e0.style.borderRadius='6px';e0.style.opacity=show*(hgt>=24?(n>1?0.75:1):0.35+0.65*cl(hgt/24));}
+  const g=$('gl'+k+i);g.style.transform=`scaleY(${Math.max(0.001,hgt/Hf)})`;g.style.opacity=.25*show;
+  const ch=$('c'+k+i);ch.style.opacity=show;ch.style.transform=`translateY(${Math.min(top,BOTTOM-24)-P.segs[0]}px) scale(${0.94+0.06*show})`;ch.style.transformOrigin='50% 100%';
+  FROWS.forEach((y,j)=>{$('f'+k+i+'_'+j).style.opacity=FLO[j]*(i===0?0.81:1)*show*(0.3+0.7*cl(hgt/Hf));});
+  const pc=$('pc'+k+i);pc.style.opacity=show;setNum(pc,Math.round(v));});
+ const b0=k==='A'?3.3:4.2;
+ line('b1'+k,b0,0.8,36,8);line('b2'+k,b0+0.2,0.8,36,8);
+ {const q=st(b0+0.4,0.8);$('b3'+k).style.transform=`translateY(${(1-q)*30}px) scale(${0.95+0.05*q})`;$('b3'+k).style.opacity=q;}
+ line('b4'+k,b0+0.6,0.8,30,6);
+ const bar=$('bar'+k);if(bar)bar.style.width=(t/T*100)+'%';
+}
+const WP={A:[[0,0],[0.65,0.7],[1.091,1.1],[3.204,3.3],[10,10]],B:[[0,0],[0.65,0.7],[1.091,1.1],[4.04,4.3],[10,10]]};function W(k,t){const P=WP[k]||WP['*'];if(!P)return t;for(let i=1;i<P.length;i++)if(t<=P[i][0]){const [m0,a0]=P[i-1],[m1,a1]=P[i];return a0+(a1-a0)*(t-m0)/(m1-m0);}return t;}
+window.renderAt=(k,t)=>{window.TM=t;render(k,W(k,t));};
+document.body.classList.add('export');
+function applyData(d){if(d)DATA=Object.assign({},DATA,d);buildPods();const k=VAR;
+ PODS.forEach((P,i)=>{const g=$('gl'+k+i);g.style.top=P.segs[0]+'px';g.style.height=(BOTTOM-P.segs[0])+'px';const c=$('c'+k+i);c.style.top=P.ib[1]+'px';});
+ window.renderAt(k,window.TM||0);}
+
+// ---- editable texts ----
+function placeHead(k,spec,txt){const h=TX.block(spec,txt);const L1=h.pad+spec.lh;
+ TX.place($('h1'+k),h,h.x,h.y,L1,0);TX.place($('h2'+k),h,h.x,h.y+L1,h.h-L1,L1);}
+function placeChip(el,spec,txt,top){const c=TX.chip(spec,txt);TX.place(el,c,540-c.chipW/2-c.padX,top-c.padY);return c;}
+const TEXTS_DEF={en:{head:'What did our 2026 sound like?',title:'Different rhythms. One connection.',desc:'Music persona distribution across our Azercell Recap community.',chip:'#AzercellRecap2026',thanks:'Thank you for being part of our story!\n**See you in 2027!**'},
+ az:{head:'2026-cı ilimiz necə səsləndi?',title:'Fərqli ritmlər. Vahid bağlantı.',desc:'Azercell Recap icmamızda musiqi xarakterlərinin bölgüsü.',chip:'#AzercellRecap2026',thanks:'Hekayəmizin bir parçası olduğun üçün təşəkkürlər!\n**2027-də görüşərik!**'}};
+const LANG='az';let TEXTS=Object.assign({},TEXTS_DEF[LANG]);
+try{const q=Q.get('texts');if(q)Object.assign(TEXTS,JSON.parse(q));}catch(e){}
+async function applyTexts(t){if(t)TEXTS=Object.assign({},TEXTS_DEF[LANG],t);await TX.init();const k=VAR;
+ placeHead(k,{x:132,y:243,w:812,fs:80,lh:88,ls:-1.5,align:'CENTER',color:'#fff',glow:{c:'rgba(122,92,255,.5)',r:48.7}},TEXTS.head);
+ const ti=TX.block({x:134.3,y:1333.1,w:812,fs:52,lh:60,ls:-1,align:'CENTER',color:'#fff',glow:{c:'rgba(122,92,255,.8)',r:48.7}},TEXTS.title);TX.place($('b1'+k),ti,ti.x,ti.y);
+ const dy=1333.1+ti.textH+56;const de=TX.block({x:134.3,y:dy,w:812,fs:40,lh:48,align:'CENTER',color:'rgb(217,209,255)'},TEXTS.desc);TX.place($('b2'+k),de,de.x,de.y);
+ const cy=dy+de.textH+24;let after=cy;
+ if(TEXTS.chip&&TEXTS.chip.trim()){placeChip($('b3'+k),{fs:40},TEXTS.chip,cy);$('b3'+k).style.display='';after=cy+96;}else $('b3'+k).style.display='none';
+ const th=TX.block({x:134.3,y:after+72,w:812,fs:40,lh:48,align:'CENTER',color:'rgb(217,209,255)'},TEXTS.thanks);TX.place($('b4'+k),th,th.x,th.y);
+ try{window.renderAt(k,window.TM||0);}catch(e){}}
+window.setTexts=applyTexts;
+window.__ready=applyTexts();
+window.setData=applyData;
+window.__render=t=>window.renderAt(VAR,t);
+addEventListener('message',e=>{const d=e.data;if(!d)return;if(d.data)applyData(d.data);if(d.texts)applyTexts(d.texts);if(typeof d.t==='number'){try{window.renderAt(VAR,d.t)}catch(x){}}});
+window.renderAt(VAR,0);
+try{parent.postMessage({ready:'statistics'},'*')}catch(e){}
+</script></body></html>
