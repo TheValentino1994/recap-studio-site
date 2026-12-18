@@ -231,5 +231,38 @@
     });
     return rows;
   }
-  window.TX = { head, stack, line, img, withIcon, init, block, chip, place, runs, chipImg: null };
+  // Instagram story header inside the phone ("you · now"): erases the baked words from the phone image
+  // (row by row with the background colour next to them) and draws the edited ones. Story-space geometry.
+  function storyUser(el, user, time) {
+    if (!el.__orig) el.__orig = { src: el.src, left: parseFloat(el.style.left), top: parseFloat(el.style.top), width: parseFloat(el.style.width) };
+    const o = el.__orig;
+    return new Promise((res) => {
+      const im = new Image();
+      im.onload = () => {
+        const k = im.naturalWidth / o.width;
+        const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+        const ctx = c.getContext('2d'); ctx.drawImage(im, 0, 0);
+        const X0 = Math.round((441 - o.left) * k), X1 = Math.round((640 - o.left) * k);
+        const Y0 = Math.round((720 - o.top) * k), Y1 = Math.round((750 - o.top) * k);
+        // Fill each column with a vertical blend between the colours just above and below the words.
+        const W = X1 - X0, H = Y1 - Y0;
+        const T = ctx.getImageData(X0, Y0 - 2, W, 1).data, B = ctx.getImageData(X0, Y1 + 1, W, 1).data;
+        const patch = ctx.createImageData(W, H);
+        for (let y = 0; y < H; y++) { const f = (y + 2) / (H + 3); for (let x = 0; x < W; x++) for (let ch = 0; ch < 4; ch++) patch.data[(y * W + x) * 4 + ch] = T[x * 4 + ch] * (1 - f) + B[x * 4 + ch] * f; }
+        ctx.putImageData(patch, X0, Y0);
+        ctx.save(); ctx.scale(k, k); ctx.translate(-o.left, -o.top);
+        const fs = 17.0177, lh = 20.1118, top = 724.32;
+        const sp = { fs }; font(ctx, sp, true); const m = ctx.measureText('Hg');
+        const base = top + (lh - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent;
+        ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#fff';
+        const u = String(user ?? ''); ctx.fillText(u, 447.14, base); const uw = ctx.measureText(u).width;
+        font(ctx, sp, false); ctx.globalAlpha = 0.6;
+        const tt = String(time ?? '').trim(); if (tt) ctx.fillText('· ' + tt, 447.14 + uw + (u ? 9.3 : 0), base);
+        ctx.restore();
+        el.src = c.toDataURL('image/png'); res();
+      };
+      im.src = o.src;
+    });
+  }
+  window.TX = { storyUser, head, stack, line, img, withIcon, init, block, chip, place, runs, chipImg: null };
 })();
