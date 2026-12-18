@@ -131,13 +131,28 @@
       const im = new Image();
       im.onload = () => {
         const k = im.naturalWidth / o.width;
+        const oh = im.naturalHeight / k;
+        // Find the icon's real vertical bounds in the exported row (it is centred on the original text block).
+        if (o.iconTop == null) {
+          const sc = document.createElement('canvas'); sc.width = Math.ceil(iconW * k); sc.height = im.naturalHeight;
+          const sx = sc.getContext('2d'); sx.drawImage(im, 0, 0);
+          const d = sx.getImageData(0, 0, sc.width, sc.height).data; let t0 = -1, t1 = -1;
+          for (let y = 0; y < sc.height; y++) { let on = false; for (let x = 0; x < sc.width; x++) if (d[(y * sc.width + x) * 4 + 3] > 8) { on = true; break; } if (on) { if (t0 < 0) t0 = y; t1 = y; } }
+          o.iconTop = t0 < 0 ? 0 : t0 / k; o.iconBot = t1 < 0 ? oh : (t1 + 1) / k;
+        }
+        const lh = r.lines ? r.textH / r.lines : r.textH;
+        const origLines = Math.max(1, Math.round((oh - 2 * textDy) / lh));
+        const off = (o.iconTop + o.iconBot) / 2 - (textDy + origLines * lh / 2);
+        const icH = o.iconBot - o.iconTop;
+        const icY = textDy + r.textH / 2 + off - icH / 2;
+        const shift = Math.max(0, -icY);
         const c = document.createElement('canvas');
-        const tx = textDx - r.pad, ty = textDy - r.pad;
-        c.width = Math.ceil(Math.max(tx + r.w, iconW)); c.height = Math.ceil(Math.max(im.naturalHeight / k, ty + r.h));
+        const tx = textDx - r.pad, ty = textDy - r.pad + shift;
+        c.width = Math.ceil(Math.max(tx + r.w, iconW)); c.height = Math.ceil(Math.max(icY + shift + icH, ty + r.h));
         const ctx = c.getContext('2d');
-        ctx.drawImage(im, 0, 0, iconW * k, im.naturalHeight, 0, 0, iconW, im.naturalHeight / k);
+        ctx.drawImage(im, 0, o.iconTop * k, iconW * k, icH * k, 0, icY + shift, iconW, icH);
         const t = new Image();
-        t.onload = () => { ctx.drawImage(t, tx, ty); el.src = c.toDataURL('image/png'); el.style.width = c.width + 'px'; res(c.height); };
+        t.onload = () => { ctx.drawImage(t, tx, ty); el.src = c.toDataURL('image/png'); el.style.width = c.width + 'px'; el.__shift = shift; res(c.height); };
         t.src = r.url;
       };
       im.src = o.src;

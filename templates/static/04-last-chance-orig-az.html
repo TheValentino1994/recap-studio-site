@@ -124,7 +124,7 @@ async function APPLY(T){
  const steps=[['s1',T.step1],['s2',T.step2],['s3',T.step3]].map(([id,txt])=>({el:$(id+K),r:TX.block({x:0,y:0,w:704,fs:32,lh:44,align:'LEFT',color:'rgb(238,233,255)'},txt),txt}));
  const vis=steps.filter(s=>String(s.txt||'').trim());steps.forEach(s=>s.el.style.display=vis.includes(s)?'':'none');
  const tot=vis.reduce((a,s,i)=>a+s.r.textH+(i?24:0),0);let sy=1486-tot/2;
- for(const s of vis){await TX.withIcon(s.el,56,68,12,s.r);s.el.style.top=(sy-12)+'px';sy+=s.r.textH+24;}
+ for(const s of vis){await TX.withIcon(s.el,56,68,12,s.r);s.el.style.top=(sy-12-(s.el.__shift||0))+'px';sy+=s.r.textH+24;}
  const pz=TX.block({x:90,y:1678,w:900,fs:40,lh:40,align:'CENTER',bold:true,color:'rgb(247,197,72)'},T.prize);TX.img($('pz'+K),pz);
  const zs=$('zs'+K);const m=`url(${pz.url}) ${-pz.pad}px ${-pz.pad}px/${pz.w}px ${pz.h}px no-repeat`;zs.style.webkitMask=m;zs.style.mask=m;
  const dt=TX.block({x:60,y:1802,w:960,fs:36,lh:44,align:'CENTER',color:'rgba(217,209,255,.78)'},T.date);TX.img($('dt'+K),dt);
