@@ -264,5 +264,28 @@
       im.src = o.src;
     });
   }
-  window.TX = { storyUser, head, stack, line, img, withIcon, init, block, chip, place, runs, chipImg: null };
+  // Leader card on the Leaderboard: replaces the gold line ("Jazz is stealing the show!") in the exported card.
+  // Card space: 792 px wide; the line sits at x 170, baseline 58.3, Lota Regular 32, gold.
+  function leadLine(src, text) {
+    return new Promise((res) => {
+      const im = new Image();
+      im.onload = () => {
+        const k = im.naturalWidth / 792;
+        const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+        const ctx = c.getContext('2d'); ctx.drawImage(im, 0, 0);
+        const bg = ctx.getImageData(Math.round(178 * k), Math.round(30 * k), 1, 1).data;
+        ctx.fillStyle = `rgb(${bg[0]},${bg[1]},${bg[2]})`;
+        ctx.fillRect(Math.round(165 * k), Math.round(28 * k), Math.round(600 * k), Math.round(42 * k));
+        ctx.save(); ctx.scale(k, k);
+        let fs = 32; const s = { fs }; font(ctx, s, false);
+        const t = String(text ?? '');
+        while (ctx.measureText(t).width > 590 && fs > 20) { fs -= 1; s.fs = fs; font(ctx, s, false); }
+        ctx.fillStyle = 'rgb(242,193,78)'; ctx.textBaseline = 'alphabetic'; ctx.fillText(t, 170, 58.3);
+        ctx.restore();
+        res(c.toDataURL('image/png'));
+      };
+      im.src = src;
+    });
+  }
+  window.TX = { leadLine, storyUser, head, stack, line, img, withIcon, init, block, chip, place, runs, chipImg: null };
 })();

@@ -21,7 +21,7 @@ body.export .cell{width:1080px}body.export .wrap{width:1080px;height:1920px;bord
 <div class="sub">10 с. Відсотки рахуються, смуги заповнюються. Плавно, без стрибків.</div>
 <div class="grid" id="g"></div>
 <script src="lottie_light.min.js"></script>
-<script src="../common/texts.js?v=1797593751"></script>
+<script src="../common/texts.js?v=1797595707"></script>
 <script>
 const Q=new URLSearchParams(location.search);const LANG=Q.get('lang')==='az'?'az':'en';
 const SLOTS=[
@@ -106,14 +106,20 @@ window.renderAt=(k,t)=>{window.TM=t;render(k,W(k,t));};
 document.body.classList.add('export');
 function applyData(d){if(d)DATA=Object.assign({},DATA,d);buildRows();
  ROWS.forEach((r,i)=>{const el=$('rC'+i);el.querySelector('img').src=r.img+'.png';const bf=$('bfC'+i);bf.style.background=r.col;bf.style.boxShadow='0 0 14px '+r.col+'66';const pe=$('pcC'+i);delete pe.dataset.H;pe.innerHTML='';});
+ refreshLead();
  render('C',W('C',window.TM||0));}
 
 // ---- editable texts ----
 function placeHead(k,spec,txt){const h=TX.block(spec,txt);const L1=h.pad+spec.lh;
  TX.place($('h1'+k),h,h.x,h.y,L1,0);TX.place($('h2'+k),h,h.x,h.y+L1,h.h-L1,L1);}
 function placeChip(el,spec,txt,top){const c=TX.chip(spec,txt);TX.place(el,c,540-c.chipW/2-c.padX,top-c.padY);return c;}
-const TEXTS_DEF={en:{head:'Which rhythm is shared\nthe most so far?',title:'Help your rhythm top the charts!',details:'Tag us in your Instagram story and comment **“Ritmdəyəm”** under the main recap post to win',chip:'@azercell'},
- az:{head:'Hansı ritm indiyədək ən çox paylaşılıb?',title:'Ritmini hit-paradın zirvəsinə qaldır!',details:'Qazanmaq üçün Instagram hekayəndə bizi işarələ və əsas Recap paylaşımımızın altında **“Ritmdəyəm”** yaz',chip:'@azercell'}};
+const TEXTS_DEF={en:{head:'Which rhythm is shared\nthe most so far?',title:'Help your rhythm top the charts!',details:'Tag us in your Instagram story and comment **“Ritmdəyəm”** under the main recap post to win',chip:'@azercell',lead:'{name} is stealing the show!'},
+ az:{head:'Hansı ritm indiyədək ən çox paylaşılıb?',title:'Ritmini hit-paradın zirvəsinə qaldır!',details:'Qazanmaq üçün Instagram hekayəndə bizi işarələ və əsas Recap paylaşımımızın altında **“Ritmdəyəm”** yaz',chip:'@azercell',lead:'{name} səhnəni fəth edir!'}};
+const NAMES={en:{jazz:'Jazz',edm:'EDM',pop:'Pop',chill:'Chillout',silence:'Silence',folk:'Indie Folk'},az:{jazz:'Jazz',edm:'EDM',pop:'Pop',chill:'Chillout',silence:'Sükut',folk:'Indie Folk'}};
+let leadSeq=0;
+async function refreshLead(){const r=ROWS[0];if(!r)return;const my=++leadSeq;await TX.init();
+ const url=await TX.leadLine(r.img+'.png',String(TEXTS.lead||'').replace(/\{name\}/g,NAMES[LANG][r.arch]));
+ if(my!==leadSeq)return;const el=$('rC0');if(el)el.querySelector('img').src=url;}
 let TEXTS=Object.assign({},TEXTS_DEF[LANG]);
 try{const q=Q.get('texts');if(q)Object.assign(TEXTS,JSON.parse(q));}catch(e){}
 async function applyTexts(t){if(t)TEXTS=Object.assign({},TEXTS_DEF[LANG],t);await TX.init();const k='C';
@@ -122,6 +128,7 @@ async function applyTexts(t){if(t)TEXTS=Object.assign({},TEXTS_DEF[LANG],t);awai
   {el:$('b1'+k),spec:{x:134,w:812,fs:52,lh:60,ls:-1,align:'CENTER',color:'#fff',glow:{c:'rgba(122,92,255,.8)',r:48.7}},text:TEXTS.title},
   {el:$('b2'+k),spec:{x:134,w:812,fs:40,lh:48,align:'CENTER',color:'rgb(217,209,255)'},text:TEXTS.details,gap:32},
   {el:$('b3'+k),chip:true,text:TEXTS.chip,gap:32}],{bottom:1848});
+ await refreshLead();
  try{render('C',W('C',window.TM||0));}catch(e){}}
 window.setTexts=applyTexts;
 window.__ready=applyTexts();

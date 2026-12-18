@@ -108,7 +108,7 @@ window.renderAt=(k,t)=>{window.TM=t;render(k,W(k,t));};
 const one='G';
 if(one){document.body.classList.add('export');document.querySelectorAll('.cell').forEach((c,i)=>{if(CONCEPTS[i][0]!==one)c.remove();});}
 else{const t0=performance.now();(function loop(now){const t=((now-t0)/1000)%T;window.TM=t;CONCEPTS.forEach(([k])=>render(k,W(k,t)));requestAnimationFrame(loop);})(t0);}
-</script><script>addEventListener('message',e=>{const d=e.data;if(d&&typeof d.t==='number'){try{renderAt('G',d.t)}catch(x){}}});parent.postMessage({ready:'03-giveaway'},'*');window.__render=t=>renderAt('G',t);</script><script src="../common/texts.js?v=1797594909"></script><script>
+</script><script>addEventListener('message',e=>{const d=e.data;if(d&&typeof d.t==='number'){try{renderAt('G',d.t)}catch(x){}}});parent.postMessage({ready:'03-giveaway'},'*');window.__render=t=>renderAt('G',t);</script><script src="../common/texts.js?v=1797595707"></script><script>
 const K='G';const TEXTS_DEF={"head": "Share your rhythm and win\n**100 ₼ gift card!**", "step1": "Share your persona on Instagram Stories", "step2": "Tag **@azercell**", "step3": "Comment “Ritmdəyəm” under our main Recap post", "prize": "100 ₼ gift cards  ·  3 lucky winners", "date": "Winners announced on 30 December", "user": "you", "time": "now", "rhythm": "My 2026 rhythm is", "persona": "Jazz"};
 async function APPLY(T){
  placeHead(K,{x:60,y:243,w:960,fs:72,lh:80,ls:-1.5,align:'CENTER',color:'#fff',boldColor:'rgb(201,184,255)',glow:{c:'rgba(122,92,255,.5)',r:48.7}},T.head);
