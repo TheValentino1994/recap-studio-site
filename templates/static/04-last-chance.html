@@ -108,7 +108,7 @@ window.renderAt=(k,t)=>{window.TM=t;render(k,W(k,t));};
 const one='L';
 if(one){document.body.classList.add('export');document.querySelectorAll('.cell').forEach((c,i)=>{if(CONCEPTS[i][0]!==one)c.remove();});}
 else{const t0=performance.now();(function loop(now){const t=((now-t0)/1000)%T;window.TM=t;CONCEPTS.forEach(([k])=>render(k,W(k,t)));requestAnimationFrame(loop);})(t0);}
-</script><script>addEventListener('message',e=>{const d=e.data;if(d&&typeof d.t==='number'){try{renderAt('L',d.t)}catch(x){}}});parent.postMessage({ready:'04-last-chance'},'*');window.__render=t=>renderAt('L',t);</script><script src="../common/texts.js"></script><script>
+</script><script>addEventListener('message',e=>{const d=e.data;if(d&&typeof d.t==='number'){try{renderAt('L',d.t)}catch(x){}}});parent.postMessage({ready:'04-last-chance'},'*');window.__render=t=>renderAt('L',t);</script><script src="../common/texts.js?v=1797593766"></script><script>
 const K='L';const TEXTS_DEF={"last": "LAST CHANCE", "towin": "to win", "step1": "Share your persona on Instagram Stories", "step2": "Tag **@azercell**", "step3": "Comment “Ritmdəyəm” under our main Recap post", "prize": "100 ₼ gift cards  ·  3 lucky winners", "date": "Winners announced on 30 December"};
 async function APPLY(T){
  const so=TX.line({fs:140,lh:140,ls:-3,maxW:960,cx:540,y:201,grad:[[0,'#fff'],[.6,'rgb(228,217,255)'],[1,'rgb(183,156,255)']],hard:{c:'rgb(91,51,214)',dy:8},glow:{c:'rgba(176,140,255,.6)',r:50}},T.last);
