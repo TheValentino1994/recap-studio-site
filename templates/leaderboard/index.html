@@ -117,10 +117,11 @@ const TEXTS_DEF={en:{head:'Which rhythm is shared\nthe most so far?',title:'Help
 let TEXTS=Object.assign({},TEXTS_DEF[LANG]);
 try{const q=Q.get('texts');if(q)Object.assign(TEXTS,JSON.parse(q));}catch(e){}
 async function applyTexts(t){if(t)TEXTS=Object.assign({},TEXTS_DEF[LANG],t);await TX.init();const k='C';
- placeHead(k,{x:60,y:243,w:960,fs:72,lh:80,ls:-1.5,align:'CENTER',color:'#fff',glow:{c:'rgba(122,92,255,.5)',r:48.7}},TEXTS.head);
- const ti=TX.block({x:134,y:1484,w:812,fs:52,lh:60,ls:-1,align:'CENTER',color:'#fff',glow:{c:'rgba(122,92,255,.8)',r:48.7}},TEXTS.title);TX.place($('b1'+k),ti,ti.x,ti.y);
- const dy=1484+ti.textH+32;const de=TX.block({x:134,y:dy,w:812,fs:40,lh:48,align:'CENTER',color:'rgb(217,209,255)'},TEXTS.details);TX.place($('b2'+k),de,de.x,de.y);
- if(TEXTS.chip&&TEXTS.chip.trim()){placeChip($('b3'+k),{fs:40},TEXTS.chip,dy+de.textH+32);$('b3'+k).style.display='';}else $('b3'+k).style.display='none';
+ TX.head($('h1'+k),$('h2'+k),{x:60,y:243,w:960,fs:72,lh:80,ls:-1.5,align:'CENTER',color:'#fff',glow:{c:'rgba(122,92,255,.5)',r:48.7}},TEXTS.head,TEXTS_DEF[LANG].head);
+ TX.stack([
+  {el:$('b1'+k),spec:{x:134,w:812,fs:52,lh:60,ls:-1,align:'CENTER',color:'#fff',glow:{c:'rgba(122,92,255,.8)',r:48.7}},text:TEXTS.title},
+  {el:$('b2'+k),spec:{x:134,w:812,fs:40,lh:48,align:'CENTER',color:'rgb(217,209,255)'},text:TEXTS.details,gap:32},
+  {el:$('b3'+k),chip:true,text:TEXTS.chip,gap:32}],{bottom:1848});
  try{render('C',W('C',window.TM||0));}catch(e){}}
 window.setTexts=applyTexts;
 window.__ready=applyTexts();

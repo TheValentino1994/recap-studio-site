@@ -121,15 +121,16 @@ async function APPLY(T){
  const sh=$('sh'+K);sh.insertAdjacentHTML('beforebegin',h);
  Object.assign(sh.style,{left:so.x+'px',top:so.y+'px',width:so.w+'px',height:so.h+'px'});const sm=`url(${so.url}) 0 0/${so.w}px ${so.h}px no-repeat`;sh.style.webkitMask=sm;sh.style.mask=sm;
  const tw=TX.block({x:60,y:341,w:960,fs:56,lh:64,ls:-1,align:'CENTER',color:'#fff',glow:{c:'rgba(122,92,255,.5)',r:48.7}},T.towin);TX.img($('tw'+K),tw);
- const st=(id,txt)=>TX.withIcon($(id+K),56,68,12,TX.block({x:0,y:0,w:704,fs:32,lh:44,align:'LEFT',color:'rgb(238,233,255)'},txt));
- await st('s1',T.step1);await st('s2',T.step2);await st('s3',T.step3);
+ const steps=[['s1',T.step1],['s2',T.step2],['s3',T.step3]].map(([id,txt])=>({el:$(id+K),r:TX.block({x:0,y:0,w:704,fs:32,lh:44,align:'LEFT',color:'rgb(238,233,255)'},txt),txt}));
+ const vis=steps.filter(s=>String(s.txt||'').trim());steps.forEach(s=>s.el.style.display=vis.includes(s)?'':'none');
+ const tot=vis.reduce((a,s,i)=>a+s.r.textH+(i?24:0),0);let sy=1486-tot/2;
+ for(const s of vis){await TX.withIcon(s.el,56,68,12,s.r);s.el.style.top=(sy-12)+'px';sy+=s.r.textH+24;}
  const pz=TX.block({x:90,y:1678,w:900,fs:40,lh:40,align:'CENTER',bold:true,color:'rgb(247,197,72)'},T.prize);TX.img($('pz'+K),pz);
  const zs=$('zs'+K);const m=`url(${pz.url}) ${-pz.pad}px ${-pz.pad}px/${pz.w}px ${pz.h}px no-repeat`;zs.style.webkitMask=m;zs.style.mask=m;
  const dt=TX.block({x:60,y:1802,w:960,fs:36,lh:44,align:'CENTER',color:'rgba(217,209,255,.78)'},T.date);TX.img($('dt'+K),dt);
 
 }
-function placeHead(k,spec,txt){const h=TX.block(spec,txt);const L1=h.pad+spec.lh;
- TX.place($('h1'+k),h,h.x,h.y,L1,0);TX.place($('h2'+k),h,h.x,h.y+L1,h.h-L1,L1);}
+function placeHead(k,spec,txt){TX.head($('h1'+k),$('h2'+k),spec,txt,TEXTS_DEF.head);}
 let TEXTS=Object.assign({},TEXTS_DEF);
 async function applyTexts(t){if(t)TEXTS=Object.assign({},TEXTS_DEF,t);await TX.init();await APPLY(TEXTS);try{window.__render(window.TM||0)}catch(e){}}
 window.setTexts=applyTexts;

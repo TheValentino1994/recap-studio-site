@@ -117,12 +117,12 @@ const TEXTS_DEF={en:{head:'What did our 2026 sound like?',title:'Different rhyth
 const LANG='az';let TEXTS=Object.assign({},TEXTS_DEF[LANG]);
 try{const q=Q.get('texts');if(q)Object.assign(TEXTS,JSON.parse(q));}catch(e){}
 async function applyTexts(t){if(t)TEXTS=Object.assign({},TEXTS_DEF[LANG],t);await TX.init();const k=VAR;
- placeHead(k,{x:132,y:243,w:812,fs:80,lh:88,ls:-1.5,align:'CENTER',color:'#fff',glow:{c:'rgba(122,92,255,.5)',r:48.7}},TEXTS.head);
- const ti=TX.block({x:134.3,y:1333.1,w:812,fs:52,lh:60,ls:-1,align:'CENTER',color:'#fff',glow:{c:'rgba(122,92,255,.8)',r:48.7}},TEXTS.title);TX.place($('b1'+k),ti,ti.x,ti.y);
- const dy=1333.1+ti.textH+56;const de=TX.block({x:134.3,y:dy,w:812,fs:40,lh:48,align:'CENTER',color:'rgb(217,209,255)'},TEXTS.desc);TX.place($('b2'+k),de,de.x,de.y);
- const cy=dy+de.textH+24;let after=cy;
- if(TEXTS.chip&&TEXTS.chip.trim()){placeChip($('b3'+k),{fs:40},TEXTS.chip,cy);$('b3'+k).style.display='';after=cy+96;}else $('b3'+k).style.display='none';
- const th=TX.block({x:134.3,y:after+72,w:812,fs:40,lh:48,align:'CENTER',color:'rgb(217,209,255)'},TEXTS.thanks);TX.place($('b4'+k),th,th.x,th.y);
+ TX.head($('h1'+k),$('h2'+k),{x:132,y:243,w:812,fs:80,lh:88,ls:-1.5,align:'CENTER',color:'#fff',glow:{c:'rgba(122,92,255,.5)',r:48.7}},TEXTS.head,TEXTS_DEF[LANG].head);
+ TX.stack([
+  {el:$('b1'+k),spec:{x:134.3,w:812,fs:52,lh:60,ls:-1,align:'CENTER',color:'#fff',glow:{c:'rgba(122,92,255,.8)',r:48.7}},text:TEXTS.title},
+  {el:$('b2'+k),spec:{x:134.3,w:812,fs:40,lh:48,align:'CENTER',color:'rgb(217,209,255)'},text:TEXTS.desc,gap:56},
+  {el:$('b3'+k),chip:true,text:TEXTS.chip,gap:24},
+  {el:$('b4'+k),spec:{x:134.3,w:812,fs:40,lh:48,align:'CENTER',color:'rgb(217,209,255)'},text:TEXTS.thanks,gap:72}],{bottom:1833});
  try{window.renderAt(k,window.TM||0);}catch(e){}}
 window.setTexts=applyTexts;
 window.__ready=applyTexts();

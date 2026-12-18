@@ -181,5 +181,40 @@
     const x = Math.round(s.cx - tw / 2 - P), y = Math.round(s.y - P);
     return { url: c.toDataURL('image/png'), x, y, w: c.width, h: c.height, pad: P, fs, spans, textX: P };
   }
-  window.TX = { line, img, withIcon, init, block, chip, place, runs, chipImg: null };
+  // Headline split into two clips (first line / the rest). When the new text has fewer or more lines
+  // than the design's, the block is re-centred on the same spot so the layout stays balanced.
+  function head(el1, el2, spec, text, defText) {
+    const h = block(spec, text);
+    const d = defText != null ? block(spec, defText).lines : h.lines;
+    const shift = (d - h.lines) * spec.lh / 2;
+    const y = Math.max(120, h.y + shift);
+    const L1 = h.pad + spec.lh;
+    place(el1, h, h.x, y, L1, 0);
+    place(el2, h, h.x, y + L1, h.h - L1, L1);
+    return h;
+  }
+
+  // Stacks text blocks and chips vertically and anchors the stack: {bottom:y} | {center:y} | {top:y}.
+  // items: {el, spec, text, gap} for text, {el, chip:true, text, gap} for a pill button.
+  function stack(items, anchor) {
+    const rows = items.map((it) => {
+      const empty = !String(it.text ?? '').trim();
+      if (empty) { it.el.style.display = 'none'; return null; }
+      it.el.style.display = '';
+      if (it.chip) return { it, h: 96, c: chip({ fs: 40 }, it.text) };
+      const r = block({ ...it.spec, y: 0 }, it.text);
+      return { it, h: r.textH, r };
+    }).filter(Boolean);
+    const total = rows.reduce((a, r, i) => a + r.h + (i ? (r.it.gap || 0) : 0), 0);
+    let y = anchor.bottom != null ? anchor.bottom - total : anchor.center != null ? anchor.center - total / 2 : anchor.top;
+    rows.forEach((row, i) => {
+      if (i) y += row.it.gap || 0;
+      if (row.c) place(row.it.el, row.c, 540 - row.c.chipW / 2 - row.c.padX, y - row.c.padY);
+      else place(row.it.el, row.r, row.r.x, y - row.r.pad);
+      row.top = y;
+      y += row.h;
+    });
+    return rows;
+  }
+  window.TX = { head, stack, line, img, withIcon, init, block, chip, place, runs, chipImg: null };
 })();
