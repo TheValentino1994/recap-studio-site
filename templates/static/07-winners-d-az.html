@@ -118,7 +118,7 @@ window.renderAt=(k,t)=>{window.TM=t;render(k,W(k,t));};
 const one='D';
 if(one){document.body.classList.add('export');document.querySelectorAll('.cell').forEach((c,i)=>{if(CONCEPTS[i][0]!==one)c.remove();});}
 else{const t0=performance.now();(function loop(now){const t=((now-t0)/1000)%T;window.TM=t;CONCEPTS.forEach(([k])=>render(k,W(k,t)));requestAnimationFrame(loop);})(t0);}
-</script><script>addEventListener('message',e=>{const d=e.data;if(d&&typeof d.t==='number'){try{renderAt('D',d.t)}catch(x){}}});parent.postMessage({ready:'07-winners-d-az'},'*');window.__render=t=>renderAt('D',t);</script><script src="../common/texts.js?v=1797594555"></script><script>
+</script><script>addEventListener('message',e=>{const d=e.data;if(d&&typeof d.t==='number'){try{renderAt('D',d.t)}catch(x){}}});parent.postMessage({ready:'07-winners-d-az'},'*');window.__render=t=>renderAt('D',t);</script><script src="../common/texts.js?v=1797594910"></script><script>
 const K='D';const TEXTS_DEF={"andthe": "Və", "title": "QALİBLƏR", "are": "bunlardır...", "names": "@leyla.mammadova\n@rashad.huseynov.music\n@aysel_aliyeva.baku2026\n@nigar.ismayilova\n@elvin_karimov\n@gunel.hasanli\n@murad.abdullayev\n@sevinj_rzayeva\n@kamran.music.az\n@aynur.babayeva", "prize": "Hər biri **100 ₼-lıq hədiyyə kartı** qazanır", "thanks": "Ritmini bizimlə paylaşdığın üçün təşəkkür edirik!", "chip": "#AzercellRecap2026"};
 async function APPLY(T){
  const k2=TX.block({x:95,y:130,w:890,fs:56,lh:64,ls:-1,align:'CENTER',color:'#fff'},T.andthe);TX.img($('k2'+K),k2);

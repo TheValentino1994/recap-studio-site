@@ -97,7 +97,7 @@ let t0=performance.now(),paused=false;
 function loop(now){if(!paused){let t=((now-t0)/1000)%T;render(t);$('sc').value=t;}requestAnimationFrame(loop);}
 if(true){document.body.classList.add('export');render(0);}else requestAnimationFrame(loop);
 window.renderAt=t=>render(t);
-</script><script>addEventListener('message',e=>{const d=e.data;if(d&&typeof d.t==='number'){try{renderAt(d.t)}catch(x){}}});parent.postMessage({ready:'01-teaser-az'},'*');window.__render=t=>renderAt(t);</script><script src="../common/texts.js?v=1797594555"></script><script>
+</script><script>addEventListener('message',e=>{const d=e.data;if(d&&typeof d.t==='number'){try{renderAt(d.t)}catch(x){}}});parent.postMessage({ready:'01-teaser-az'},'*');window.__render=t=>renderAt(t);</script><script src="../common/texts.js?v=1797594909"></script><script>
 const K='';const TEXTS_DEF={"head": "İlin ritmi\nÖz ritmini kəşf etməyə hazırsan?", "soon": "Tezliklə…", "sub": "22 dekabrdan Azercell tətbiqində kəşf et"};
 async function APPLY(T){
  placeHead(K,{x:60,y:243,w:960,fs:72,lh:80,ls:-1.5,align:'CENTER',color:'#fff',glow:{c:'rgba(122,92,255,.5)',r:48.7}},T.head);

@@ -108,8 +108,8 @@ window.renderAt=(k,t)=>{window.TM=t;render(k,W(k,t));};
 const one='G';
 if(one){document.body.classList.add('export');document.querySelectorAll('.cell').forEach((c,i)=>{if(CONCEPTS[i][0]!==one)c.remove();});}
 else{const t0=performance.now();(function loop(now){const t=((now-t0)/1000)%T;window.TM=t;CONCEPTS.forEach(([k])=>render(k,W(k,t)));requestAnimationFrame(loop);})(t0);}
-</script><script>addEventListener('message',e=>{const d=e.data;if(d&&typeof d.t==='number'){try{renderAt('G',d.t)}catch(x){}}});parent.postMessage({ready:'03-giveaway-az'},'*');window.__render=t=>renderAt('G',t);</script><script src="../common/texts.js?v=1797594555"></script><script>
-const K='G';const TEXTS_DEF={"head": "Ritmini paylaş və qazan\n**100 ₼-lıq hədiyyə kartı!**", "step1": "Öz ritm xarakterini Instagram hekayəndə paylaş", "step2": "@azercell səhifəsini işarələ **@azercell**", "step3": "Əsas paylaşımımızın şərh bölməsində “Ritmdəyəm” yaz", "prize": "100 ₼-lıq hədiyyə kartları  ·  3 şanslı qalib", "date": "Qaliblər 29 dekabr saat 16:00-da elan olunacaq", "user": "sən", "time": "indi"};
+</script><script>addEventListener('message',e=>{const d=e.data;if(d&&typeof d.t==='number'){try{renderAt('G',d.t)}catch(x){}}});parent.postMessage({ready:'03-giveaway-az'},'*');window.__render=t=>renderAt('G',t);</script><script src="../common/texts.js?v=1797594909"></script><script>
+const K='G';const TEXTS_DEF={"head": "Ritmini paylaş və qazan\n**100 ₼-lıq hədiyyə kartı!**", "step1": "Öz ritm xarakterini Instagram hekayəndə paylaş", "step2": "@azercell səhifəsini işarələ **@azercell**", "step3": "Əsas paylaşımımızın şərh bölməsində “Ritmdəyəm” yaz", "prize": "100 ₼-lıq hədiyyə kartları  ·  3 şanslı qalib", "date": "Qaliblər 29 dekabr saat 16:00-da elan olunacaq", "user": "sən", "time": "indi", "rhythm": "Mənim 2026 ritmim", "persona": "Jazz"};
 async function APPLY(T){
  placeHead(K,{x:60,y:243,w:960,fs:72,lh:80,ls:-1.5,align:'CENTER',color:'#fff',boldColor:'rgb(201,184,255)',glow:{c:'rgba(122,92,255,.5)',r:48.7}},T.head);
  const steps=[['s1',T.step1],['s2',T.step2],['s3',T.step3]].map(([id,txt])=>({el:$(id+K),r:TX.block({x:0,y:0,w:704,fs:32,lh:44,align:'LEFT',color:'rgb(238,233,255)'},txt),txt}));
@@ -118,7 +118,9 @@ async function APPLY(T){
  for(const s of vis){await TX.withIcon(s.el,56,68,12,s.r);s.el.style.top=(sy-12-(s.el.__shift||0))+'px';sy+=s.r.textH+24;}
  const pz=TX.block({x:90,y:1679,w:900,fs:40,lh:40,align:'CENTER',bold:true,color:'rgb(247,197,72)'},T.prize);TX.img($('pz'+K),pz);
  const zs=$('zs'+K);const m=`url(${pz.url}) ${-pz.pad}px ${-pz.pad}px/${pz.w}px ${pz.h}px no-repeat`;zs.style.webkitMask=m;zs.style.mask=m;
- if($('ph'+K))await TX.storyUser($('ph'+K),T.user,T.time);
+ if($('ph'+K)){await TX.storyUser($('ph'+K),T.user,T.time);
+  const ri0=TX.block({x:386.8,y:781.24,w:318.7,fs:23.206,lh:27.847,align:'CENTER',bold:true,color:'#fff'},T.rhythm);const ri=TX.block({x:386.8,y:781.24-(ri0.lines-1)*27.847,w:318.7,fs:23.206,lh:27.847,align:'CENTER',bold:true,color:'#fff'},T.rhythm);TX.img($('ri'+K),ri);
+  const jw=TX.block({x:386.8,y:807.54,w:318.7,fs:41.77,lh:50.28,align:'CENTER',bold:true,color:'#fff'},T.persona);TX.img($('jw'+K),jw);}
  const dt=TX.block({x:60,y:1803,w:960,fs:36,lh:44,align:'CENTER',color:'rgba(217,209,255,.78)'},T.date);TX.img($('dt'+K),dt);
 
 }

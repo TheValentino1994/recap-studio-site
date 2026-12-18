@@ -144,7 +144,7 @@ window.renderAt=(k,t)=>{window.TM=t;render(k,W(k,t));};
 const one='C';
 if(one){document.body.classList.add('export');document.querySelectorAll('.cell').forEach((c,i)=>{if(CONCEPTS[i][0]!==one)c.remove();});}
 else{const t0=performance.now();(function loop(now){const t=((now-t0)/1000)%T;window.TM=t;CONCEPTS.forEach(([k])=>render(k,W(k,t)));requestAnimationFrame(loop);})(t0);}
-</script><script>addEventListener('message',e=>{const d=e.data;if(d&&typeof d.t==='number'){try{renderAt('C',d.t)}catch(x){}}});parent.postMessage({ready:'02-launch-az'},'*');window.__render=t=>renderAt('C',t);</script><script src="../common/texts.js?v=1797594555"></script><script>
+</script><script>addEventListener('message',e=>{const d=e.data;if(d&&typeof d.t==='number'){try{renderAt('C',d.t)}catch(x){}}});parent.postMessage({ready:'02-launch-az'},'*');window.__render=t=>renderAt('C',t);</script><script src="../common/texts.js?v=1797594909"></script><script>
 const K='C';const TEXTS_DEF={"head": "6 ritm xarakteri arasında sən hansısan?", "step1": "Öz ritm xarakterini Instagram hekayəndə paylaş", "step2": "@azercell səhifəsini işarələ **@azercell**", "step3": "Əsas paylaşımımızın şərh bölməsində “Ritmdəyəm” yaz", "prize": "100 ₼-lıq hədiyyə kartları  ·  3 şanslı qalib", "date": "Qaliblər 29 dekabr saat 16:00-da elan olunacaq"};
 async function APPLY(T){
  placeHead(K,{x:60,y:243,w:960,fs:72,lh:80,ls:-1.5,align:'CENTER',color:'#fff',glow:{c:'rgba(122,92,255,.5)',r:48.7}},T.head);
@@ -154,7 +154,9 @@ async function APPLY(T){
  for(const s of vis){await TX.withIcon(s.el,56,68,12,s.r);s.el.style.top=(sy-12-(s.el.__shift||0))+'px';sy+=s.r.textH+24;}
  const pz=TX.block({x:90,y:1680,w:900,fs:40,lh:40,align:'CENTER',bold:true,color:'rgb(247,197,72)'},T.prize);TX.img($('pz'+K),pz);
  const zs=$('zs'+K);const m=`url(${pz.url}) ${-pz.pad}px ${-pz.pad}px/${pz.w}px ${pz.h}px no-repeat`;zs.style.webkitMask=m;zs.style.mask=m;
- if($('ph'+K))await TX.storyUser($('ph'+K),T.user,T.time);
+ if($('ph'+K)){await TX.storyUser($('ph'+K),T.user,T.time);
+  const ri0=TX.block({x:386.8,y:781.24,w:318.7,fs:23.206,lh:27.847,align:'CENTER',bold:true,color:'#fff'},T.rhythm);const ri=TX.block({x:386.8,y:781.24-(ri0.lines-1)*27.847,w:318.7,fs:23.206,lh:27.847,align:'CENTER',bold:true,color:'#fff'},T.rhythm);TX.img($('ri'+K),ri);
+  const jw=TX.block({x:386.8,y:807.54,w:318.7,fs:41.77,lh:50.28,align:'CENTER',bold:true,color:'#fff'},T.persona);TX.img($('jw'+K),jw);}
  const dt=TX.block({x:60,y:1804,w:960,fs:36,lh:44,align:'CENTER',color:'rgba(217,209,255,.78)'},T.date);TX.img($('dt'+K),dt);
 
 }
