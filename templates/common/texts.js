@@ -287,5 +287,18 @@
       im.src = src;
     });
   }
-  window.TX = { leadLine, storyUser, head, stack, line, img, withIcon, init, block, chip, place, runs, chipImg: null };
+  // Glass box behind the prize line on Last chance (Figma 589:7266): 900 px wide, radius 40, gradient border.
+  function prizeBox(el, y, h) {
+    const P = 60, W = 900;
+    const c = document.createElement('canvas'); c.width = W + 2 * P; c.height = h + 2 * P;
+    const x = c.getContext('2d');
+    const path = () => { x.beginPath(); x.roundRect(P, P, W, h, 40); };
+    const grad = (stops) => { const g = x.createLinearGradient(P, P, P + W * 0.5, P + h * 3); for (const [o, col] of stops) g.addColorStop(o, col); return g; };
+    x.save(); x.shadowColor = 'rgba(15,5,41,.25)'; x.shadowBlur = 50; x.shadowOffsetY = 20; path(); x.fillStyle = 'rgba(24,18,60,.10)'; x.fill(); x.restore();
+    path(); x.fillStyle = grad([[0, 'rgba(34,34,34,.12)'], [1, 'rgba(21,21,21,.04)']]); x.fill();
+    path(); x.lineWidth = 1.5; x.strokeStyle = grad([[0, 'rgba(255,255,255,.45)'], [0.5, 'rgba(255,255,255,.08)'], [1, 'rgba(255,255,255,.25)']]); x.stroke();
+    el.src = c.toDataURL('image/png');
+    Object.assign(el.style, { left: (90 - P) + 'px', top: (y - P) + 'px', width: c.width + 'px' });
+  }
+  window.TX = { prizeBox, leadLine, storyUser, head, stack, line, img, withIcon, init, block, chip, place, runs, chipImg: null };
 })();

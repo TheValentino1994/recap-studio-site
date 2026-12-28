@@ -54,11 +54,7 @@ function scene(k){const L=k==='L';
  PORD.filter(n=>n!=='chill').forEach(n=>{const [x,y,w]=PER[n];h+=`<img id="p${n}${k}" src="${IMG[n]}" style="left:${x}px;top:${y}px;width:${w}px">`;});
  if(L)h+=`<img id="sp${k}" src="${IMG.spark}" style="left:874px;top:1033px;width:46px;opacity:0">`;
  h+=`<div class="shade" style="top:1600px;background:linear-gradient(transparent,rgba(8,3,11,.67))"></div>
- <img id="ts${k}" src="${IMG.tshape}" style="left:40px;top:1323px;width:1000px">
- <img id="s1${k}" src="${IMG.s1_az}" style="left:154px;top:1363px;width:745px">
- <img id="s2${k}" src="${IMG.s2_az}" style="left:154px;top:1431px;width:602px">
- <img id="s3${k}" src="${IMG.s3_az}" style="left:154px;top:1499px;width:772px">
- <div class="clip" id="pf${k}" style="left:90px;top:1643px;width:0;height:4px"><img src="${IMG.perf}" style="top:0;width:900px"></div>
+ <img id="ts${k}" style="left:40px;top:1535px;width:1000px">
  <img id="pz${k}" src="${IMG.prize_az}" style="left:90px;top:1679px;width:900px">
  <div class="clip" id="zs${k}" style="left:90px;top:1679px;width:900px;height:40px;-webkit-mask:url(${IMG.prize_az}) 0 0/900px 40px;mask:url(${IMG.prize_az}) 0 0/900px 40px"><div id="zb${k}" style="position:absolute;top:-10px;width:120px;height:60px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent);transform:skewX(-20deg)"></div></div>
  <img id="dt${k}" src="${IMG.gdate_az}" style="left:162px;top:1810px;width:754px">`;
@@ -96,8 +92,6 @@ function render(k,t){const L=k==='L';const st=(a,d)=>eQ(p(t,a,a+d));
  $('pg'+k).style.width=(91.8*p(t,2.0,10))+'px';
  // 5. ticket 2.9 → 4.6
  fade('ts'+k,2.9,0.9,0,60,0.97);
- fade('s1'+k,3.3,0.7,-24,0);fade('s2'+k,3.45,0.7,-24,0);fade('s3'+k,3.6,0.7,-24,0);
- $('pf'+k).style.width=(900*eIO(p(t,3.8,4.5)))+'px';
  fade('pz'+k,4.1,0.7,0,16);fade('dt'+k,4.35,0.7,0,16);
  {const q=p(t,5.0,6.0);$('zs'+k).style.opacity=(q>0&&q<1)?1:0;$('zb'+k).style.left=(-160+1100*eIO(q))+'px';}
  if(L){const tw=t-3.2;const el=$('sp'+k);if(tw<0)el.style.opacity=0;else{const ph=(tw%2.4)/2.4;const v=0.5+0.5*Math.sin(ph*Math.PI*2-Math.PI/2);el.style.opacity=cl(tw/0.6)*(0.35+0.65*v);el.style.transform=`scale(${0.8+0.3*v}) rotate(${tw*20}deg)`;}}
@@ -108,8 +102,8 @@ window.renderAt=(k,t)=>{window.TM=t;render(k,W(k,t));};
 const one='L';
 if(one){document.body.classList.add('export');document.querySelectorAll('.cell').forEach((c,i)=>{if(CONCEPTS[i][0]!==one)c.remove();});}
 else{const t0=performance.now();(function loop(now){const t=((now-t0)/1000)%T;window.TM=t;CONCEPTS.forEach(([k])=>render(k,W(k,t)));requestAnimationFrame(loop);})(t0);}
-</script><script>addEventListener('message',e=>{const d=e.data;if(d&&typeof d.t==='number'){try{renderAt('L',d.t)}catch(x){}}});parent.postMessage({ready:'04-last-chance-orig-az'},'*');window.__render=t=>renderAt('L',t);</script><script src="../common/texts.js?v=1797595708"></script><script>
-const K='L';const TEXTS_DEF={"last": "SON ŞANS", "towin": "qazanmaq üçün", "step1": "Öz ritm xarakterini Instagram hekayəndə paylaş", "step2": "@azercell səhifəsini işarələ **@azercell**", "step3": "Əsas paylaşımımızın şərh bölməsində “Ritmdəyəm” yaz", "prize": "100 ₼-lıq hədiyyə kartları  ·  3 şanslı qalib", "date": "Qaliblər 29 dekabr saat 16:00-da elan olunacaq", "user": "sən", "time": "indi", "rhythm": "Mənim 2026 ritmim", "persona": "Jazz"};
+</script><script>addEventListener('message',e=>{const d=e.data;if(d&&typeof d.t==='number'){try{renderAt('L',d.t)}catch(x){}}});parent.postMessage({ready:'04-last-chance-orig-az'},'*');window.__render=t=>renderAt('L',t);</script><script src="../common/texts.js?v=1798445777"></script><script>
+const K='L';const TEXTS_DEF={"last": "SON ŞANS", "towin": "qazanmağa tələs", "prize": "10 şanslı qalibə 100 ₼-lıq hədiyyə kartı", "date": "Qaliblər 29 dekabr saat 16:00-da elan olunacaq", "user": "sən", "time": "indi", "rhythm": "2026-cı il ritmim", "persona": "Jazz"};
 async function APPLY(T){
  const so=TX.line({fs:140,lh:140,ls:-3,maxW:960,cx:540,y:201,grad:[[0,'#fff'],[.6,'rgb(228,217,255)'],[1,'rgb(183,156,255)']],hard:{c:'rgb(91,51,214)',dy:8},glow:{c:'rgba(176,140,255,.6)',r:50}},T.last);
  const ec=TX.line({fs:so.fs,lh:160*so.fs/140,ls:-3,maxW:99999,cx:540,y:45,mode:'outline',stroke:'rgb(201,182,255)',sw:3},T.last);
@@ -121,16 +115,15 @@ async function APPLY(T){
  const sh=$('sh'+K);sh.insertAdjacentHTML('beforebegin',h);
  Object.assign(sh.style,{left:so.x+'px',top:so.y+'px',width:so.w+'px',height:so.h+'px'});const sm=`url(${so.url}) 0 0/${so.w}px ${so.h}px no-repeat`;sh.style.webkitMask=sm;sh.style.mask=sm;
  const tw=TX.block({x:60,y:341,w:960,fs:56,lh:64,ls:-1,align:'CENTER',color:'#fff',glow:{c:'rgba(122,92,255,.5)',r:48.7}},T.towin);TX.img($('tw'+K),tw);
- const steps=[['s1',T.step1],['s2',T.step2],['s3',T.step3]].map(([id,txt])=>({el:$(id+K),r:TX.block({x:0,y:0,w:704,fs:32,lh:44,align:'LEFT',color:'rgb(238,233,255)'},txt),txt}));
- const vis=steps.filter(s=>String(s.txt||'').trim());steps.forEach(s=>s.el.style.display=vis.includes(s)?'':'none');
- const tot=vis.reduce((a,s,i)=>a+s.r.textH+(i?24:0),0);let sy=1486-tot/2;
- for(const s of vis){await TX.withIcon(s.el,56,68,12,s.r);s.el.style.top=(sy-12-(s.el.__shift||0))+'px';sy+=s.r.textH+24;}
- const pz=TX.block({x:90,y:1678,w:900,fs:40,lh:40,align:'CENTER',bold:true,color:'rgb(247,197,72)'},T.prize);TX.img($('pz'+K),pz);
- const zs=$('zs'+K);const m=`url(${pz.url}) ${-pz.pad}px ${-pz.pad}px/${pz.w}px ${pz.h}px no-repeat`;zs.style.webkitMask=m;zs.style.mask=m;
+ const pz0=TX.block({x:90,y:0,w:860,fs:40,lh:48,align:'CENTER',bold:true,color:'rgb(247,197,72)'},T.prize);
+ const bh=Math.max(120,pz0.textH+72),by=1655-bh/2;
+ TX.prizeBox($('ts'+K),by,bh);
+ const pz=TX.block({x:110,y:1655-pz0.textH/2,w:860,fs:40,lh:48,align:'CENTER',bold:true,color:'rgb(247,197,72)'},T.prize);TX.img($('pz'+K),pz);
+ const zs=$('zs'+K);Object.assign(zs.style,{left:'110px',top:(1655-pz0.textH/2)+'px',width:'860px',height:pz0.textH+'px'});const m=`url(${pz.url}) ${-pz.pad}px ${-pz.pad}px/${pz.w}px ${pz.h}px no-repeat`;zs.style.webkitMask=m;zs.style.mask=m;
  if($('ph'+K)){await TX.storyUser($('ph'+K),T.user,T.time);
   const ri0=TX.block({x:386.8,y:781.24,w:318.7,fs:23.206,lh:27.847,align:'CENTER',bold:true,color:'#fff'},T.rhythm);const ri=TX.block({x:386.8,y:781.24-(ri0.lines-1)*27.847,w:318.7,fs:23.206,lh:27.847,align:'CENTER',bold:true,color:'#fff'},T.rhythm);TX.img($('ri'+K),ri);
   const jw=TX.block({x:386.8,y:807.54,w:318.7,fs:41.77,lh:50.28,align:'CENTER',bold:true,color:'#fff'},T.persona);TX.img($('jw'+K),jw);}
- const dt=TX.block({x:60,y:1802,w:960,fs:36,lh:44,align:'CENTER',color:'rgba(217,209,255,.78)'},T.date);TX.img($('dt'+K),dt);
+ const dt=TX.block({x:60,y:by+bh+44,w:960,fs:36,lh:44,align:'CENTER',color:'rgba(217,209,255,.78)'},T.date);TX.img($('dt'+K),dt);
 
 }
 function placeHead(k,spec,txt){TX.head($('h1'+k),$('h2'+k),spec,txt,TEXTS_DEF.head);}
